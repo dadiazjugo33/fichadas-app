@@ -212,12 +212,28 @@ app.post('/api/crud', async (req, res) => {
         }
 
         if (tipo === 'del_period') {
-            const { error } = await supabase.from('fichadas')
-                .delete()
-                .gte('dia_hora', req.body.periodo + '-01 00:00:00')
-                .lte('dia_hora', req.body.periodo + '-31 23:59:59');
-            if (error) throw error;
-            return res.send("Período eliminado correctamente.");
+            const periodos = req.body.periodos;
+            if (periodos === "ALL") {
+                const { error } = await supabase.from('fichadas').delete().not('id', 'is', null);
+                if (error) throw error;
+                return res.send("TODOS los registros fueron eliminados correctamente.");
+            } else if (Array.isArray(periodos)) {
+                for (let p of periodos) {
+                    let y = parseInt(p.split('-')[0]);
+                    let m = parseInt(p.split('-')[1]);
+                    let nextM = m === 12 ? 1 : m + 1;
+                    let nextY = m === 12 ? y + 1 : y;
+                    let nextP = `${nextY}-${String(nextM).padStart(2, '0')}-01 00:00:00`;
+                    let curP = `${p}-01 00:00:00`;
+                    
+                    const { error } = await supabase.from('fichadas').delete()
+                        .gte('dia_hora', curP)
+                        .lt('dia_hora', nextP);
+                    if (error) throw error;
+                }
+                return res.send("Períodos eliminados correctamente.");
+            }
+            return res.status(400).send("Parámetros inválidos");
         }
 
         if (tipo === 'del_row') {

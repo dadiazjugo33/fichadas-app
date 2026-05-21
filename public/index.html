@@ -79,10 +79,13 @@ tr:hover td{background:rgba(255,182,193,.04);}
 <div class="fg"><label>Estado</label><select id="fE" onchange="fil()"><option value="">Todos</option><option value="OK">OK</option><option value="REVISAR">REVISAR</option></select></div>
 <button class="btn-cl" onclick="clr()">✕ Limpiar</button>
 <div style="border-left: 1px solid var(--border); margin: 0 10px;"></div>
-<div class="fg"><label style="color:#f85149;">Eliminar Período</label>
+<div class="fg"><label style="color:#f85149;">Eliminar Períodos (Ctrl+Click)</label>
 <div style="display:flex;gap:5px;">
-<select id="selPeriodo"><option value="">Seleccione...</option></select>
-<button class="btn-cl" style="background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);" onclick="delPeriod()" title="Eliminar el período seleccionado">🗑️</button>
+<select id="selPeriodo" multiple style="height: 50px; min-width: 100px;"></select>
+<div style="display:flex; flex-direction:column; gap:5px;">
+<button class="btn-cl" style="background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);padding:2px 5px;font-size:10px;" onclick="delSelectedPeriods()">🗑️ Selec.</button>
+<button class="btn-cl" style="background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);padding:2px 5px;font-size:10px;" onclick="delAllPeriods()">🗑️ TODOS</button>
+</div>
 </div>
 </div>
 </div>
@@ -142,7 +145,7 @@ function loadData() {
             
             // Poblar selector de periodos
             var periodos = [...new Set(data.map(d => d.fecha.substring(0, 7)))].sort().reverse();
-            var pOptions = '<option value="">Período...</option>' + periodos.map(p => '<option value="' + p + '">' + p.split('-').reverse().join('-') + '</option>').join('');
+            var pOptions = periodos.map(p => '<option value="' + p + '">' + p.split('-').reverse().join('-') + '</option>').join('');
             if (document.getElementById('selPeriodo')) document.getElementById('selPeriodo').innerHTML = pOptions;
             
             // Actualizar hora
@@ -343,16 +346,29 @@ function uploadFile() {
     });
 }
 
-function delPeriod() {
-    var per = document.getElementById("selPeriodo").value;
-    if(!per) { alert("Seleccione un período primero."); return; }
-    var perDisp = per.split('-').reverse().join('-');
-    var p = prompt("Clave para ELIMINAR todo el período " + perDisp + ":");
+function delSelectedPeriods() {
+    var sel = document.getElementById("selPeriodo");
+    var selected = Array.from(sel.selectedOptions).map(opt => opt.value);
+    if(selected.length === 0) { alert("Seleccione al menos un período manteniendo presionada la tecla Ctrl."); return; }
+    
+    var p = prompt("Clave para ELIMINAR " + selected.length + " período(s):");
     if (p === null) return;
     if (p !== "2500") { alert("Clave incorrecta"); return; }
-    if (!confirm("¿Está SEGURO de eliminar TODOS los registros del período " + perDisp + "? Esta acción no se puede deshacer.")) return;
+    if (!confirm("¿SEGURO de eliminar TODOS los registros de " + selected.length + " período(s)? Esta acción no se puede deshacer.")) return;
     
-    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "del_period", periodo: per, pass: p }) })
+    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "del_period", periodos: selected, pass: p }) })
+        .then(function (r) { return r.text(); })
+        .then(function (m) { alert(m); location.reload(); })
+        .catch(function () { alert("Error de conexion"); });
+}
+
+function delAllPeriods() {
+    var p = prompt("Clave para VACIAR LA TABLA (Eliminar TODOS los períodos):");
+    if (p === null) return;
+    if (p !== "2500") { alert("Clave incorrecta"); return; }
+    if (!confirm("¡ADVERTENCIA MAXIMA!\n\n¿Está TOTALMENTE SEGURO de querer borrar ABSOLUTAMENTE TODOS los registros de la base de datos?")) return;
+    
+    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "del_period", periodos: "ALL", pass: p }) })
         .then(function (r) { return r.text(); })
         .then(function (m) { alert(m); location.reload(); })
         .catch(function () { alert("Error de conexion"); });
