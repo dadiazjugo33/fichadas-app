@@ -24,11 +24,25 @@ const upload = multer({ storage: multer.memoryStorage() });
 // ==========================================
 app.get('/api/fichadas', async (req, res) => {
     try {
-        const { data, error } = await supabase.from('fichadas').select('*').limit(15000);
-        if (error) throw error;
+        let allData = [];
+        let hasMore = true;
+        let from = 0;
+        const step = 1000;
+        
+        while (hasMore) {
+            const { data, error } = await supabase.from('fichadas').select('*').range(from, from + step - 1);
+            if (error) throw error;
+            if (data.length > 0) {
+                allData = allData.concat(data);
+                from += step;
+            }
+            if (data.length < step) {
+                hasMore = false;
+            }
+        }
 
         // Filtro de seguridad
-        const registros = data.filter(r => r && r.ac_no);
+        const registros = allData.filter(r => r && r.ac_no);
         const grupos = {};
 
         registros.forEach(r => {
@@ -161,9 +175,9 @@ app.post('/api/upload', upload.single('data'), async (req, res) => {
         
         if (delError) throw delError;
 
-        // 2. Insertar en lotes de 500 (Bulk insert)
-        for (let i = 0; i < parsed.length; i += 500) {
-            const chunk = parsed.slice(i, i + 500);
+        // 2. Insertar en lotes de 3000 (Bulk insert rápido)
+        for (let i = 0; i < parsed.length; i += 3000) {
+            const chunk = parsed.slice(i, i + 3000);
             const { error: insError } = await supabase.from('fichadas').insert(chunk);
             if (insError) throw insError;
         }
