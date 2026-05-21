@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Raíces Aconcagua - RRHH</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--rosa:#FFB6C1;--rosa-suave:#ffe4e8;--border:#30363d;--sec:#8b949e;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-serif;padding-top:145px;}
+.header{position:fixed;top:0;left:0;width:100%;z-index:999;background:#0d1117;border-bottom:1px solid var(--border);}
+.htop{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--card);}
+.htop h1{font-size:18px;font-weight:800;letter-spacing:1px;color:var(--rosa);}
+.htop p{font-size:11px;color:var(--sec);margin-top:2px;}
+.hact{display:flex;gap:8px;align-items:center;}
+.btn{padding:8px 16px;border-radius:7px;border:none;cursor:pointer;font-weight:600;font-size:13px;}
+.btn:hover{opacity:.85;}
+.btn-g{background:#238636;color:white;}
+.btn-u{background:#1f6feb;color:white;}
+.btn-d{background:#30363d;color:var(--text);}
+.filters{display:flex;gap:12px;padding:10px 20px;background:#0d1117;flex-wrap:wrap;align-items:flex-end;}
+.fg label{display:block;font-size:10px;color:var(--sec);text-transform:uppercase;margin-bottom:4px;}
+.fg input,.fg select{background:#161b22;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;outline:none;}
+input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(0.8) sepia(100%) saturate(500%) hue-rotate(300deg);cursor:pointer;}
+.fg input:focus,.fg select:focus{border-color:var(--rosa);}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--sec);}
+.sb b{color:var(--rosa);}
+.btn-cl{background:var(--rosa-suave);border:none;color:#555;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;}
+.btn-cl:hover{background:var(--rosa);}
+.tw{padding:15px 20px 30px;}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+th{padding:11px 14px;background:#21262d;color:var(--sec);font-size:10px;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:8px 10px;border-bottom:1px solid #21262d;font-size:13px;vertical-align:middle;white-space:nowrap;}
+tr:hover td{background:rgba(255,182,193,.04);}
+.bk{display:inline-block;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;}
+.ok{background:rgba(46,160,67,.15);color:#3fb950;}
+.rev{background:rgba(248,81,73,.15);color:#f85149;}
+.br{background:rgba(248,81,73,.2);color:#f85149;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;}
+#nd{text-align:center;padding:50px;color:var(--sec);display:none;}
+.upd-tag{font-size:10px;color:var(--sec);text-align:right;padding-right:20px;padding-bottom:5px;}
+.moverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:3000;align-items:center;justify-content:center;}
+.mbox{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:28px;width:460px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.7);}
+.mbox h3{font-size:16px;font-weight:800;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px;}
+.minfo{color:var(--rosa);font-size:12px;font-weight:600;background:#21262d;padding:8px 12px;border-radius:7px;margin-bottom:16px;}
+.mf{margin-bottom:13px;}
+.mflbl{display:block;font-size:10px;color:var(--sec);text-transform:uppercase;margin-bottom:5px;letter-spacing:.5px;}
+.mf input,.mf select{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:13px;outline:none;}
+.mf input:focus,.mf select:focus{border-color:var(--rosa);}
+.mf select option{background:#161b22;color:#e6edf3;}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--border);padding-top:16px;}
+.mbtn button{padding:10px 22px;border-radius:7px;border:none;cursor:pointer;font-weight:700;font-size:13px;}
+.ms{background:var(--rosa);color:#111;}.mc{background:#30363d;color:var(--text);}
+.mu{background:#1f6feb;color:white;}
+#upStatus{font-size:12px;margin-top:10px;color:var(--sec);display:none;}
+/* Loader en el inicio */
+#loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;color:var(--rosa);font-weight:bold;font-size:16px;}
+</style>
+</head>
+<body>
+
+<div id="loader">Cargando base de datos, aguarde...</div>
+
+<div class="header">
+<div class="htop">
+<div><h1>HOTEL RAICES ACONCAGUA</h1><p>Gestión de Recursos Humanos - Control de Asistencia (VERSIÓN NODE.JS)</p></div>
+<div class="hact">
+<span class="sb">Total: <b id="st">0</b></span>
+<span class="sb">Horas: <b id="sh">0</b></span>
+<span class="sb">Personal: <b id="sp">0</b></span>
+<button class="btn btn-u" onclick="openUpload()">📤 Subir Fichadas</button>
+<button class="btn btn-g" onclick="xls()">📊 Exportar Excel</button>
+<button class="btn btn-d" onclick="location.reload()">🔄 Actualizar</button>
+</div></div>
+<div class="filters">
+<div class="fg"><label>Buscar nombre / legajo</label><input type="text" id="fN" placeholder="Escriba..." oninput="fil()"></div>
+<div class="fg"><label>Departamento</label><select id="fD" onchange="fil()"><option value="">Todos</option></select></div>
+<div class="fg"><label>Desde</label><input type="date" id="fDsd" onchange="fil()"></div>
+<div class="fg"><label>Hasta</label><input type="date" id="fHst" onchange="fil()"></div>
+<div class="fg"><label>Estado</label><select id="fE" onchange="fil()"><option value="">Todos</option><option value="OK">OK</option><option value="REVISAR">REVISAR</option></select></div>
+<button class="btn-cl" onclick="clr()">✕ Limpiar</button>
+</div>
+<p class="upd-tag" id="syncTime">Última sincronización: Cargando...</p>
+</div>
+
+<div class="tw"><table><thead><tr>
+<th>Legajo</th><th>Nombre</th><th>Depto</th><th>Fecha</th>
+<th>Ing.1</th><th>Sal.1</th><th>Ing.2</th><th>Sal.2</th><th>Ing.3</th><th>Sal.3</th>
+<th>Horas</th><th>Estado</th><th></th>
+</tr></thead><tbody id="tb"></tbody></table><p id="nd">⚠️ No se encontraron registros.</p></div>
+
+<div class="moverlay" id="modalEd">
+<div class="mbox">
+<h3 id="m_tit" style="color:var(--rosa);">✏️ Editar Evento</h3>
+<div class="minfo" id="m_info"></div>
+<div class="mrow">
+<div class="mf"><span class="mflbl">Fecha</span><input id="m_fecha" type="date"></div>
+<div class="mf"><span class="mflbl">Hora</span><input id="m_hora" type="time"></div>
+</div>
+<div class="mf"><span class="mflbl">Estado</span><select id="m_est"><option value="Entrada">Entrada</option><option value="Salida">Salida</option></select></div>
+<div class="mf"><span class="mflbl">🔑 Clave de seguridad</span><input id="m_pass" type="password" placeholder="••••••"></div>
+<div class="mbtn"><button class="mc" onclick="cerrarModal()">✕ Cancelar</button><button class="ms" id="m_savebtn" onclick="saveEdit()">✔ Guardar</button></div>
+</div></div>
+
+<div class="moverlay" id="modalUp">
+<div class="mbox">
+<h3 style="color:#58a6ff;">📤 Subir Fichadas Manualmente</h3>
+<p style="font-size:12px;color:var(--sec);margin-bottom:15px;">Selecciona el archivo Excel (.xls o .csv) exportado del sistema.</p>
+<div class="mf"><input id="u_file" type="file" accept=".xls,.xlsx,.csv" style="padding:15px;background:#21262d;"></div>
+<div id="upStatus">Cargando archivo, por favor espera...</div>
+<div class="mbtn"><button class="mc" onclick="closeUpload()">✕ Cancelar</button><button class="mu" id="u_btn" onclick="uploadFile()">🚀 Iniciar Carga</button></div>
+</div></div>
+
+<script>
+var raw = [];
+var act = [];
+var _curEvtId = "";
+var _mode = "edit";
+var _orig = {};
+var _curRowEdit = null;
+
+// ==============================
+// 1. CARGA INICIAL DE DATOS
+// ==============================
+function loadData() {
+    fetch('/api/fichadas')
+        .then(response => response.json())
+        .then(data => {
+            raw = data;
+            act = data.slice();
+            
+            // Poblar selector de departamentos
+            var deptos = [...new Set(data.map(d => d.depto).filter(Boolean))].sort();
+            var dOptions = '<option value="">Todos</option>' + deptos.map(d => '<option value="' + d + '">' + d + '</option>').join('');
+            document.getElementById('fD').innerHTML = dOptions;
+            
+            // Actualizar hora
+            document.getElementById('syncTime').innerText = "Última sincronización: " + new Date().toLocaleString();
+            
+            // Ocultar loader y renderizar
+            document.getElementById('loader').style.display = 'none';
+            rnd(raw);
+        })
+        .catch(err => {
+            document.getElementById('loader').innerText = "Error al cargar la base de datos.";
+            console.error(err);
+        });
+}
+
+// Iniciar al abrir la página
+loadData();
+
+// ==============================
+// 2. RENDERIZADO Y UI
+// ==============================
+function mc(rid, fld, v, eid) {
+    if (v === "-") return "<td style=\"color:#555;\">-</td>";
+    var bg = fld.indexOf("ing") === 0 ? "rgba(46,160,67,.15)" : "rgba(255,182,193,.1)";
+    var col = fld.indexOf("ing") === 0 ? "#3fb950" : "#FFB6C1";
+    return "<td><span style=\"display:inline-flex;align-items:center;gap:3px;background:" + bg + ";padding:3px 8px;border-radius:5px;\"><span style=\"color:" + col + ";font-weight:600;\">" + v + "</span> <button onclick=\"editEvt('" + rid + "','" + fld + "')\" title=\"Editar\" style=\"background:none;border:none;cursor:pointer;color:" + col + ";padding:0;font-size:11px;\">✎</button><button onclick=\"delEvt('" + eid + "')\" title=\"Borrar evento\" style=\"background:none;border:none;cursor:pointer;color:#f85149;padding:0;font-size:11px;font-weight:900;\">✕</button><button onclick=\"crearEvt('" + rid + "','" + fld + "')\" title=\"Crear nuevo\" style=\"background:none;border:none;cursor:pointer;color:#58a6ff;padding:0;font-size:14px;\">+</button></span></td>";
+}
+
+function rnd(data) {
+    var b = document.getElementById("tb");
+    b.innerHTML = "";
+    document.getElementById("nd").style.display = data.length === 0 ? "block" : "none";
+    var th = 0;
+    var em = new Set();
+    
+    data.forEach(function (f) {
+        th += parseInt(f.minsRaw) || 0;
+        em.add(f.ac_no);
+        var ok = f.estado === "OK";
+        var r = b.insertRow();
+        r.innerHTML = "<td>" + f.ac_no + "</td><td><b>" + f.nombre + "</b></td><td>" + f.depto + "</td><td>" + f.fecha + "</td>" + mc(f.id, "ing1", f.ing1, f.ing1_id) + mc(f.id, "sal1", f.sal1, f.sal1_id) + mc(f.id, "ing2", f.ing2, f.ing2_id) + mc(f.id, "sal2", f.sal2, f.sal2_id) + mc(f.id, "ing3", f.ing3, f.ing3_id) + mc(f.id, "sal3", f.sal3, f.sal3_id) + "<td><b style=\"color:var(--rosa)\">" + f.horas + "</b></td><td><span class=\"bk " + (ok ? "ok" : "rev") + "\">" + f.estado + "</span></td><td><button class=\"br\" onclick=\"delFila('" + f.ac_no + "','" + f.fecha + "')\" title=\"Eliminar dia completo\">🗑️</button></td>";
+    });
+
+    var totH = Math.floor(th / 60);
+    var totM = th % 60;
+    var totStr = totH + "h " + (totM < 10 ? "0" + totM : totM) + "m";
+
+    document.getElementById("st").innerText = data.length;
+    document.getElementById("sh").innerText = totStr;
+    document.getElementById("sp").innerText = em.size;
+    act = data.slice();
+}
+
+// ==============================
+// 3. FUNCIONES DE MODALES Y CRUD
+// ==============================
+function editEvt(rid, fld) {
+    var r = raw.find(function (x) { return x.id === rid; }); if (!r) return;
+    _mode = "edit"; _curEvtId = r[fld + "_id"] || ""; _curRowEdit = r;
+    var hora = r[fld] || "00:00"; var est = fld.indexOf("ing") === 0 ? "Entrada" : "Salida";
+    document.getElementById("m_tit").textContent = "✏️ Editar Evento";
+    document.getElementById("m_tit").style.color = "var(--rosa)";
+    document.getElementById("m_info").textContent = r.nombre + " — " + r.fecha;
+    document.getElementById("m_info").style.color = "var(--rosa)";
+    document.getElementById("m_savebtn").textContent = "✔ Guardar cambios";
+    document.getElementById("m_fecha").value = r.fecha; document.getElementById("m_hora").value = hora;
+    document.getElementById("m_est").value = est; document.getElementById("m_pass").value = "";
+    document.getElementById("modalEd").style.display = "flex";
+}
+
+function crearEvt(rid, fld) {
+    var r = raw.find(function (x) { return x.id === rid; }); if (!r) return;
+    _mode = "create"; _curEvtId = ""; _curRowEdit = r;
+    var hora = r[fld] || "00:00"; var est = fld.indexOf("ing") === 0 ? "Entrada" : "Salida";
+    _orig = { dh: r.fecha + "T" + hora + ":00", est: est };
+    document.getElementById("m_tit").textContent = "+ Nuevo Registro";
+    document.getElementById("m_tit").style.color = "#58a6ff";
+    document.getElementById("m_info").textContent = "Base: " + r.nombre + " — " + r.fecha;
+    document.getElementById("m_info").style.color = "#58a6ff";
+    document.getElementById("m_savebtn").textContent = "+ Crear registro";
+    document.getElementById("m_fecha").value = r.fecha; document.getElementById("m_hora").value = hora;
+    document.getElementById("m_est").value = est; document.getElementById("m_pass").value = "";
+    document.getElementById("modalEd").style.display = "flex";
+}
+
+function cerrarModal() { document.getElementById("modalEd").style.display = "none"; }
+
+function saveEdit() {
+    var p = document.getElementById("m_pass").value.trim();
+    if (p !== "5000") { alert("Clave incorrecta."); return; }
+    var f = document.getElementById("m_fecha").value; var h = document.getElementById("m_hora").value;
+    if (!f || !h) { alert("Ingrese fecha y hora"); return; }
+    var dh = f + "T" + h + ":00"; var e = document.getElementById("m_est").value;
+    if (_mode === "create" && dh === _orig.dh && e === _orig.est) { alert("Sin cambios. Modifique la hora o estado."); return; }
+    if (_mode === "edit" && !_curEvtId) { alert("ID de evento no encontrado."); return; }
+    var body = { tipo: _mode, pass: p, ac_no: _curRowEdit ? _curRowEdit.ac_no : "", nombre: _curRowEdit ? _curRowEdit.nombre : "", departamento: _curRowEdit ? _curRowEdit.depto : "", dia_hora: dh, estado: e };
+    if (_mode === "edit") body.id = _curEvtId;
+    
+    cerrarModal();
+    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.text(); })
+        .then(function (m) { alert(m); location.reload(); })
+        .catch(function () { alert("Error de conexion"); });
+}
+
+function delEvt(eid) {
+    var p = prompt("Clave para ELIMINAR este evento:"); if (p === null) return;
+    if (p !== "2500") { alert("Clave incorrecta"); return; }
+    if (!confirm("¿Eliminar este evento?")) return;
+    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "del", id: eid, pass: p }) })
+        .then(function (r) { return r.text(); })
+        .then(function (m) { alert(m); location.reload(); })
+        .catch(function () { alert("Error de conexion"); });
+}
+
+function delFila(acNo, fecha) {
+    var p = prompt("Clave para ELIMINAR el dia completo:"); if (p === null) return;
+    if (p !== "2500") { alert("Clave incorrecta"); return; }
+    if (!confirm("¿Eliminar TODOS los eventos de ese dia?")) return;
+    fetch("/api/crud", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "del_row", ac_no: acNo, fecha: fecha, pass: p }) })
+        .then(function (r) { return r.text(); })
+        .then(function (m) { alert(m); location.reload(); })
+        .catch(function () { alert("Error de conexion"); });
+}
+
+// ==============================
+// 4. FILTROS Y EXPORTAR
+// ==============================
+function fil() {
+    var n = document.getElementById("fN").value.toLowerCase();
+    var d = document.getElementById("fD").value;
+    var dsd = document.getElementById("fDsd").value;
+    var hst = document.getElementById("fHst").value;
+    var e = document.getElementById("fE").value;
+    rnd(raw.filter(function (f) {
+        return (!n || f.nombre.toLowerCase().includes(n) || f.ac_no.includes(n)) && (!d || f.depto === d) && (!e || f.estado === e) && (!dsd || f.fecha >= dsd) && (!hst || f.fecha <= hst);
+    }));
+}
+
+function clr() {
+    document.getElementById("fN").value = ""; document.getElementById("fD").value = "";
+    document.getElementById("fDsd").value = ""; document.getElementById("fHst").value = "";
+    document.getElementById("fE").value = ""; rnd(raw);
+}
+
+function xls() {
+    var c = "\uFEFFLegajo;Nombre;Departamento;Fecha;Ingreso1;Salida1;Ingreso2;Salida2;Ingreso3;Salida3;Horas;Estado\n";
+    act.forEach(function (f) { c += [f.ac_no, '\"' + f.nombre + '\"', f.depto, f.fecha, f.ing1, f.sal1, f.ing2, f.sal2, f.ing3, f.sal3, f.horas, f.estado].join(";") + "\n"; });
+    var bl = new Blob([c], { type: "text/csv;charset=utf-8;" }); var u = window.URL.createObjectURL(bl);
+    var a = document.createElement("a"); a.href = u; a.download = "Aconcagua_RRHH_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+}
+
+// ==============================
+// 5. UPLOAD DE ARCHIVOS
+// ==============================
+function openUpload() { document.getElementById("modalUp").style.display = "flex"; }
+function closeUpload() {
+    document.getElementById("modalUp").style.display = "none";
+    document.getElementById("u_file").value = "";
+    document.getElementById("upStatus").style.display = "none";
+}
+
+function uploadFile() {
+    var fileInput = document.getElementById('u_file');
+    if (fileInput.files.length === 0) { alert('Por favor selecciona un archivo primero.'); return; }
+
+    var formData = new FormData();
+    formData.append('data', fileInput.files[0]);
+
+    document.getElementById("u_btn").disabled = true;
+    document.getElementById("u_btn").textContent = "Subiendo...";
+    document.getElementById("upStatus").style.display = "block";
+    document.getElementById("upStatus").style.color = "var(--rosa)";
+    document.getElementById("upStatus").textContent = "Enviando y procesando archivo. Aguarda...";
+
+    fetch("/api/upload", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.json().then(data => ({ status: r.status, body: data })))
+    .then(res => {
+        if (res.status === 200) {
+            alert(res.body.message || "¡Archivo enviado! El sistema lo procesó correctamente.");
+            location.reload();
+        } else {
+            alert("Error del servidor: " + (res.body.error || "Desconocido"));
+            closeUpload();
+            document.getElementById("u_btn").disabled = false;
+            document.getElementById("u_btn").textContent = "🚀 Iniciar Carga";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Ocurrió un error de conexión al subir el archivo.");
+        closeUpload();
+        document.getElementById("u_btn").disabled = false;
+        document.getElementById("u_btn").textContent = "🚀 Iniciar Carga";
+    });
+}
+</script>
+</body>
+</html>
