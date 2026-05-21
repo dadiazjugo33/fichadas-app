@@ -232,7 +232,7 @@ app.post('/api/crud', async (req, res) => {
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production') {
     app.listen(PORT, () => {
-        console.log(\`Servidor de Fichadas corriendo en http://localhost:\${PORT}\`);
+        console.log(`Servidor de Fichadas corriendo en http://localhost:${PORT}`);
     });
 }
 module.exports = app;
