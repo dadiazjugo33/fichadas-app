@@ -78,6 +78,13 @@ tr:hover td{background:rgba(255,182,193,.04);}
 <div class="fg"><label>Hasta</label><input type="date" id="fHst" onchange="fil()"></div>
 <div class="fg"><label>Estado</label><select id="fE" onchange="fil()"><option value="">Todos</option><option value="OK">OK</option><option value="REVISAR">REVISAR</option></select></div>
 <button class="btn-cl" onclick="clr()">✕ Limpiar</button>
+<div style="border-left: 1px solid var(--border); margin: 0 10px;"></div>
+<div class="fg"><label style="color:#f85149;">Eliminar Período</label>
+<div style="display:flex;gap:5px;">
+<select id="selPeriodo"><option value="">Seleccione...</option></select>
+<button class="btn-cl" style="background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);" onclick="delPeriod()" title="Eliminar el período seleccionado">🗑️</button>
+</div>
+</div>
 </div>
 <p class="upd-tag" id="syncTime">Última sincronización: Cargando...</p>
 </div>
@@ -132,6 +139,11 @@ function loadData() {
             var deptos = [...new Set(data.map(d => d.depto).filter(Boolean))].sort();
             var dOptions = '<option value="">Todos</option>' + deptos.map(d => '<option value="' + d + '">' + d + '</option>').join('');
             document.getElementById('fD').innerHTML = dOptions;
+            
+            // Poblar selector de periodos
+            var periodos = [...new Set(data.map(d => d.fecha.substring(0, 7)))].sort().reverse();
+            var pOptions = '<option value="">Período...</option>' + periodos.map(p => '<option value="' + p + '">' + p.split('-').reverse().join('-') + '</option>').join('');
+            if (document.getElementById('selPeriodo')) document.getElementById('selPeriodo').innerHTML = pOptions;
             
             // Actualizar hora
             document.getElementById('syncTime').innerText = "Última sincronización: " + new Date().toLocaleString();

@@ -186,7 +186,7 @@ app.post('/api/crud', async (req, res) => {
         if (['edit', 'create'].includes(tipo) && pass !== '5000') {
             return res.status(401).send("Clave 5000 incorrecta.");
         }
-        if (['del', 'del_row'].includes(tipo) && pass !== '2500') {
+        if (['del', 'del_row', 'del_period'].includes(tipo) && pass !== '2500') {
             return res.status(401).send("Clave 2500 incorrecta.");
         }
 
@@ -209,6 +209,15 @@ app.post('/api/crud', async (req, res) => {
             const { error } = await supabase.from('fichadas').delete().eq('id', id);
             if (error) throw error;
             return res.send("Registro eliminado correctamente.");
+        }
+
+        if (tipo === 'del_period') {
+            const { error } = await supabase.from('fichadas')
+                .delete()
+                .gte('dia_hora', req.body.periodo + '-01 00:00:00')
+                .lte('dia_hora', req.body.periodo + '-31 23:59:59');
+            if (error) throw error;
+            return res.send("Período eliminado correctamente.");
         }
 
         if (tipo === 'del_row') {
